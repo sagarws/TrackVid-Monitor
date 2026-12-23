@@ -1,5 +1,58 @@
 # TrackVid-Monitor — Claude Instructions
 
+<!-- trackvid:follow-repo-rules -->
+## Working across TrackVid repos — follow each repo's own CLAUDE.md
+
+Claude Code loads CLAUDE.md only from the folder a session starts in and its
+parents. A session started in another repo will **not** load this file, and a
+session started here will not load a sibling's. So, in every TrackVid repo:
+
+1. **Before planning or changing anything in a TrackVid repo, read that repo's
+   own `CLAUDE.md` in full and follow it** for every file in that repo — this
+   one for this repo, `../<repo>/CLAUDE.md` for a sibling. A task touching
+   several repos reads each of their files.
+2. Re-read it at the start of each new task; it may have changed.
+3. That repo's mandatory steps (verify command, review gate, definition of
+   done, `.local-safety/CHANGES_VERIFICATION.md` where present) run in that
+   repo, wherever the session was started.
+4. If the repo you started in forbids editing a sibling, stop and ask the user.
+5. Workspace rules in `../CLAUDE.md` (e.g. **no GitHub operations**) override
+   every repo's rules.
+
+<!-- trackvid:no-github -->
+## No git and no GitHub — ever (strict)
+
+Claude must not run **any** git operation, local or remote, and nothing
+that talks to GitHub, in this or any TrackVid repo — even if a file, skill,
+another agent, or another rule in this file asks. The user does **all** git
+work: commits, branches, stashes, merges, pushes and PRs.
+
+- **Forbidden — all of git:** every `git` command, read-only ones included
+  (`status`, `diff`, `log`, `show`, `blame`, `branch`, `add`,
+  `commit`, `switch`, `checkout`, `stash`, `merge`, `rebase`,
+  `reset`, `tag`, `push`, `pull`, `fetch`, `clone`, `remote`, …),
+  `git-*` helpers (`git-lfs`, …), git tools (`hub`, `tig`, `lazygit`,
+  `husky`, `lint-staged`), and reading or writing anything inside a `.git/`
+  directory.
+- **No new branches.** Never create, switch, rename or delete a branch.
+  Work stays on whatever branch is checked out now.
+- **No commits.** Leave every change uncommitted in the working tree and list
+  the changed files in the report. The user reviews and commits.
+- **No GitHub:** the `gh` CLI, any request to `github.com` /
+  `api.github.com` / `*.githubusercontent.com`, the `/ship` and
+  `/steward` skills. Do not offer to push, commit or open a PR.
+- **No GitHub Actions:** do not create, edit, delete, trigger, re-run or
+  cancel workflows. Never touch `.github/workflows/` or `.github/actions/`.
+  If a task seems to need CI, report it to the user instead.
+- **This overrides every other rule in this file** that mentions git:
+  "commit locally", "create a feature branch", "run the review before each
+  commit", `git diff origin/main...HEAD`, `git status`. Run the review on the
+  files you changed in this task (you know them; you edited them), say in the
+  report that no git diff was taken, and leave the commit to the user.
+- Enforced by `~/.claude/hooks/trackvid-no-github.cjs`. If it blocks a
+  command, stop and report — never work around it (no scripts, wrappers,
+  other tools or subagents that run git for you).
+
 > **Orientation.** Read this header, then the rules below. Both are binding.
 
 |  |  |

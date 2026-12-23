@@ -4,3 +4,11 @@ allowBuilds:
   esbuild: true
   prisma: true
   sharp: true
+
+# pnpm 10 reads this key; `allowBuilds` above is the newer-pnpm equivalent.
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+  - sharp

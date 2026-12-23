@@ -92,7 +92,17 @@ if (!existsSync(join(agentDir, 'node_modules'))) {
 }
 
 // ── Next dev server ────────────────────────────────────────────────────────
-const next = run('next', 'npx', ['next', 'dev', '--turbopack', '-p', String(port)], {
+// Run the project's own pinned Next, never `npx next`: with node_modules missing
+// or mid-install, npx silently downloads the latest Next into its cache and runs
+// that against the local runtime — a version mix that crashes Turbopack.
+const nextBin = join(rootDir, 'node_modules', 'next', 'dist', 'bin', 'next')
+
+if (!existsSync(nextBin)) {
+  console.error('[next] node_modules/next is missing — run `pnpm install` first.')
+  process.exit(1)
+}
+
+const next = run('next', process.execPath, [nextBin, 'dev', '--turbopack', '-p', String(port)], {
   cwd: rootDir,
   env: childEnv
 })

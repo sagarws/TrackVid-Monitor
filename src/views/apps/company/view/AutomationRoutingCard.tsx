@@ -11,6 +11,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 import Switch from '@mui/material/Switch'
 import Table from '@mui/material/Table'
+import Tooltip from '@mui/material/Tooltip'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
 import TableHead from '@mui/material/TableHead'
@@ -81,6 +82,10 @@ const AutomationRoutingCard = ({ companyId }: { companyId: string }) => {
   const [autoLogin, setAutoLogin] = useState<Record<string, boolean>>({})
 
   const [platformAutomations, setPlatformAutomations] = useState<Record<string, string[]>>({})
+
+  // Pairs with no server runner (Amazon claims, today). Declared by the
+  // server, so this card names no platform itself.
+  const [desktopOnly, setDesktopOnly] = useState<Record<string, string[]>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -114,6 +119,7 @@ const AutomationRoutingCard = ({ companyId }: { companyId: string }) => {
       })
       setAutoLogin((json?.data?.isAutoLoginOnActiveSession ?? {}) as Record<string, boolean>)
       setPlatformAutomations((json?.data?.platformAutomations ?? {}) as Record<string, string[]>)
+      setDesktopOnly((json?.data?.desktopOnly ?? {}) as Record<string, string[]>)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load automation routing')
     } finally {
@@ -301,10 +307,21 @@ const AutomationRoutingCard = ({ companyId }: { companyId: string }) => {
                         const exists = (platformAutomations[platform] ?? []).includes(automation)
                         const key = `${field}:${platform}:${automation}`
 
+                        // No server runner exists for this pair, so it always
+                        // runs in the desktop app — an OFF here would be ignored.
+                        const locked =
+                          field === 'desktopExecution' && (desktopOnly[platform] ?? []).includes(automation)
+
                         return (
                           <TableCell key={automation} align='center'>
                             {exists ? (
-                              busy.has(key) ? (
+                              locked ? (
+                                <Tooltip title='Desktop app only — there is no server runner for this'>
+                                  <span>
+                                    <Switch size='small' checked disabled />
+                                  </span>
+                                </Tooltip>
+                              ) : busy.has(key) ? (
                                 <CircularProgress size={14} />
                               ) : (
                                 <Switch
